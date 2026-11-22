@@ -82,7 +82,13 @@
     window.WPIES_RECOVERY?.wait();
     const button=document.getElementById('google-login');button.disabled=true;
     try{
-      const [,auth]=await Promise.all([window.WPIES_API.loadGoogle(),state.api.call('beginAuth')]);
+      const [,auth]=await Promise.all([
+        window.WPIES_API.loadGoogle(),
+        state.api.call('beginAuth').then(auth=>{
+          window.WPIES_RECOVERY?.stage('Aguardando o botão de login do Google.');
+          return auth;
+        })
+      ]);
       if(!button.isConnected)return;
       authClient=window.google.accounts.oauth2.initCodeClient({client_id:window.WPIES_CONFIG.googleClientId,scope:'openid email profile',ux_mode:'popup',hd:'unipampa.edu.br',include_granted_scopes:false,select_account:true,
         callback:async response=>{

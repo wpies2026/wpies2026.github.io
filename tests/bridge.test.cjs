@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 
-function fixture() {
+function fixture(isolationSupported = false) {
   const frames = [];
   const timers = new Map();
   let timerId = 0;
@@ -17,7 +17,7 @@ function fixture() {
     crypto: {getRandomValues: bytes => bytes.fill(7)},
     Uint8Array,
     document: {
-      createElement: () => ({contentWindow: outer}),
+      createElement: () => isolationSupported ? {contentWindow: outer, credentialless: false} : {contentWindow: outer},
       body: {appendChild: frame => frames.push(frame)}
     },
     setTimeout: callback => {timers.set(++timerId, callback); return timerId;},
@@ -32,7 +32,7 @@ function fixture() {
     source: sender, origin: senderOrigin, data: {channel: bridge.channel, ...data}
   });
   send(source, {type: 'wpies:ready'});
-  return {bridge, source, outer, requests, send, timers};
+  return {bridge, source, outer, requests, send, timers, frames};
 }
 
 test('resposta de outra janela interna conclui a chamada e permite login', async () => {
@@ -84,4 +84,10 @@ test('falhas do serviço em outra janela interna rejeitam a chamada', async () =
   await assert.rejects(call, error => error.code === 'SERVICE_ERROR');
   assert.equal(f.bridge.pending.size, 0);
   assert.equal(f.timers.size, 0);
+});
+test('ponte isola cookies Google quando o navegador oferece suporte', () => {
+  const isolated = fixture(true);
+  assert.equal(isolated.frames[0].credentialless, true);
+  const compatible = fixture(false);
+  assert.equal('credentialless' in compatible.frames[0], false);
 });

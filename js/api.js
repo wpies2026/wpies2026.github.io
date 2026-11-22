@@ -7,6 +7,9 @@
       this.channel = Array.from(crypto.getRandomValues(new Uint8Array(24)), x=>x.toString(16).padStart(2,'0')).join('');
       this.pending = new Map(); this.session = ''; this.counter = 0;
       this.frame = document.createElement('iframe'); this.frame.hidden = true;
+      // A API usa sua própria sessão. Cookies de outras contas Google podem
+      // impedir o carregamento do Web App antes mesmo do login institucional.
+      if ('credentialless' in this.frame) this.frame.credentialless = true;
       this.frame.title = 'Conexão segura com o WPIES'; this.frame.tabIndex = -1;
       this.frame.referrerPolicy = 'strict-origin';
       this.ready = new Promise((resolve,reject)=>{this.resolveReady=resolve;this.rejectReady=reject;});
@@ -14,6 +17,7 @@
       this.listener = event => this.onMessage(event);
       window.addEventListener('message',this.listener);
       this.frame.src = url+'?channel='+this.channel+'&origin='+encodeURIComponent(location.origin);
+      global.WPIES_RECOVERY?.stage('Aguardando a conexão com o serviço Google.');
       document.body.appendChild(this.frame);
     }
     belongsToFrame(source) {
@@ -36,6 +40,7 @@
     }
     async call(action,payload={}) {
       await this.ready;
+      global.WPIES_RECOVERY?.stage(action==='publicConfig'?'Aguardando as configurações do evento.':action==='beginAuth'?'Aguardando a preparação do acesso no serviço Google.':'Aguardando resposta do serviço Google.');
       const id=this.channel+':'+(++this.counter);
       return new Promise((resolve,reject)=>{
         const timer=setTimeout(()=>{this.pending.delete(id);const e=new Error('A operação demorou mais que o esperado. Atualize a lista antes de tentar novamente para conferir se ela foi concluída.');e.code='TIMEOUT';reject(e);},120000);
