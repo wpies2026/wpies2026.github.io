@@ -40,6 +40,7 @@
   function errorPage(error){return `<div class="wrap error-panel">${notice(e(error.message),'error')}<a class="button button-quiet" href="#/mine">Voltar ao meu espaço</a><button class="button button-text" data-action="refresh" style="margin-left:18px">Tentar novamente</button></div>`;}
   function isPortal(){return location.hash.startsWith('#/')&&!['#/','#/privacy'].includes(location.hash);}
   async function route(){
+    window.WPIES_RECOVERY?.done();
     const rid=++state.renderId;const hash=location.hash||'#/';fileGeneration++;state.file=null;
     document.getElementById('mobile-nav').hidden=true;document.querySelector('.menu-toggle').setAttribute('aria-expanded','false');
     if(!hash.startsWith('#/')||hash==='#/'){
@@ -49,6 +50,7 @@
       if(hash!=='#/'&&hash!=='#main')requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView());return;
     }
     if(hash==='#/privacy'){main.innerHTML=privacy();window.scrollTo(0,0);return;}
+    if(!state.user)window.WPIES_RECOVERY?.wait();
     main.innerHTML=loading();window.scrollTo(0,0);await initialized;if(rid!==state.renderId)return;
     if(!state.user){renderLogin();return;}
     try{
@@ -74,9 +76,10 @@
   function renderLogin(){
     const configured=!!state.api&&!state.connectionError;
     main.innerHTML=`<div class="login-shell"><div class="login-card"><span class="pill">2º WPIES · Seu espaço</span><h1>Entre para colocar<br>sua pesquisa em movimento.</h1><p>Envie seu trabalho, acompanhe o parecer ou acesse as revisões. Use sua conta institucional do Google.</p>${!configured?notice(e(state.connectionError||'A integração institucional ainda precisa ser configurada pela organização. A demonstração está disponível para conhecer a plataforma.'),'warning'):''}<button class="google-button" id="google-login" ${configured?'':'disabled'}><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.17 7.09-10.35 7.09-17.65Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.78-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6C30.03 37.65 27.26 38.5 24 38.5c-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span>${configured?'Preparando login…':'Entrar com o Google'}</span></button><p class="login-fineprint">Acesso exclusivo para e-mails <strong>@unipampa.edu.br</strong>.<br>Seus arquivos ficam restritos à organização e às pessoas responsáveis pelo trabalho.</p><div id="login-error" class="form-error" role="alert"></div><hr><a class="button button-text" href="?demo=student#/mine">Explorar demonstração ${I('arrow')}</a><br><a class="button button-text" href="#/">← Voltar ao encontro</a></div></div>`;
-    if(configured)prepareLogin();
+    if(configured)prepareLogin();else window.WPIES_RECOVERY?.show();
   }
   async function prepareLogin(){
+    window.WPIES_RECOVERY?.wait();
     const button=document.getElementById('google-login');button.disabled=true;
     try{
       const [,auth]=await Promise.all([window.WPIES_API.loadGoogle(),state.api.call('beginAuth')]);
@@ -89,9 +92,10 @@
           catch(error){const node=document.getElementById('login-error');if(node)node.textContent=error.message;prepareLogin();}
         },error_callback:()=>{const node=document.getElementById('login-error');if(node)node.textContent='O login foi fechado ou bloqueado. Permita a janela do Google e tente novamente.';}
       });
+      window.WPIES_RECOVERY?.done();
       button.querySelector('span').textContent='Entrar com o Google';button.disabled=false;
       button.onclick=()=>{document.getElementById('login-error').textContent='';authClient.requestCode();};
-    }catch(error){if(button.isConnected){document.getElementById('login-error').textContent=error.message;button.querySelector('span').textContent='Tentar conectar novamente';button.disabled=false;button.onclick=()=>prepareLogin();}}
+    }catch(error){if(button.isConnected){window.WPIES_RECOVERY?.show();document.getElementById('login-error').textContent=error.message;button.querySelector('span').textContent='Tentar conectar novamente';button.disabled=false;button.onclick=()=>prepareLogin();}}
   }
   function dashboard(){
     const s=C.stats(state.rows),c=state.config,sub=V.dateParts(c.submissionDeadline);
