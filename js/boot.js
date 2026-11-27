@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  const version = '20261122-2';
+  const version = '20261127-1';
   const refresh = new URL(location.href).searchParams.get('refresh');
   const assetVersion = version + (refresh ? '-' + refresh.slice(0, 40) : '');
   let timer;
