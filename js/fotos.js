@@ -17,10 +17,11 @@ window.WPIES_FOTOS = function renderGallery(main) {
     'Monitoramento de grãos armazenados',
     'Segurança de agentes baseados em MCP',
     'Detecção de mutantes equivalentes',
-    'Engenharia de requisitos para benchmarking competitivo com LLM'
+    'Engenharia de requisitos para benchmarking competitivo com LLM',
+    'Registro de grupo no Campus Alegrete'
   ];
-  const saturday = [10,12,13,14,15,16,17,11,5,4,3,2,1];
-  const url = i => 'assets/fotos/wpies-2026-' + String(i + 1).padStart(2, '0') + '.webp';
+  const saturday = [18,10,12,13,14,15,16,17,11,5,4,3,2,1];
+  const url = i => 'assets/fotos/wpies-2026-' + String(i + 1).padStart(2, '0') + (i === 18 ? '.jpg' : '.webp');
   function card(i) {
     return `<button class="photo-card" data-photo="${i}"><img src="${url(i)}" alt="" loading="lazy"><span>${photos[i]}</span></button>`;
   }
