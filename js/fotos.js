@@ -13,9 +13,13 @@ window.WPIES_FOTOS = function renderGallery(main) {
     'Andressa de Almeida Rodrigues · Tutor Inteligente do Método Científico',
     'Público do 2º WPIES no auditório',
     'Marcio Pohlmann · LLMs na Configuração e Segurança de Redes',
-    'Classificação de incidentes de segurança com engenharia de prompt e modelos locais'
+    'Classificação de incidentes de segurança com engenharia de prompt e modelos locais',
+    'Monitoramento de grãos armazenados',
+    'Segurança de agentes baseados em MCP',
+    'Detecção de mutantes equivalentes',
+    'Engenharia de requisitos para benchmarking competitivo com LLM'
   ];
-  const highlights = [10,12,13,11];
+  const highlights = [10,12,13,14,15,16,17,11];
   const url = i => 'assets/fotos/wpies-2026-' + String(i + 1).padStart(2, '0') + '.webp';
   function card(i) {
     return `<button class="photo-card" data-photo="${i}"><img src="${url(i)}" alt="" loading="lazy"><span>${photos[i]}</span></button>`;
