@@ -38,7 +38,7 @@
   function shell(content,active){return `<div class="portal-surface"><div class="wrap portal-layout">${sidebar(active)}<div class="portal-content">${content}</div></div></div>`;}
   function heading(title,subtitle,actions=''){return `<div class="portal-heading"><div><div class="eyebrow" style="color:var(--blue);margin-bottom:12px">2º WPIES / ${hasRole('organizer')?'Organização':hasRole('advisor')?'Orientação':'Participante'}</div><h1>${title}</h1><p>${subtitle}</p></div>${actions}</div>`;}
   function errorPage(error){return `<div class="wrap error-panel">${notice(e(error.message),'error')}<a class="button button-quiet" href="#/mine">Voltar ao meu espaço</a><button class="button button-text" data-action="refresh" style="margin-left:18px">Tentar novamente</button></div>`;}
-  function isPortal(){return location.hash.startsWith('#/')&&!['#/','#/privacy'].includes(location.hash);}
+  function isPortal(){return location.hash.startsWith('#/')&&!['#/','#/privacy','#/fotos'].includes(location.hash);}
   async function route(){
     window.WPIES_RECOVERY?.done();
     const rid=++state.renderId;const hash=location.hash||'#/';fileGeneration++;state.file=null;
@@ -48,6 +48,12 @@
       if(hash!=='#/'&&hash!=='#main')requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView());
       await initialized;if(rid!==state.renderId)return;main.innerHTML=V.landing(state.config);
       if(hash!=='#/'&&hash!=='#main')requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView());return;
+    }
+    if(hash==='#/fotos'){
+      window.WPIES_FOTOS(main);
+      document.title='Fotos do encontro · 2º WPIES';
+      window.scrollTo(0,0);
+      return;
     }
     if(hash==='#/privacy'){main.innerHTML=privacy();window.scrollTo(0,0);return;}
     if(!state.user)window.WPIES_RECOVERY?.wait();
